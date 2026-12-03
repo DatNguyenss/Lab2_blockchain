@@ -1,0 +1,22 @@
+timestamp: 2026-11-26T01:45:00.498827+00:00
+command: python main.py --network offline --data-dir <TEMP_DATA> demo
+exit_code: 0
+
+BITCOIN SCRIPT LAB 02 — OFFLINE_TEST
+{
+  "mode": "OFFLINE_TEST",
+  "note": "Hai signer local cùng máy; fixture không có trên blockchain công khai.",
+  "p2pkh": {
+    "draft_id": "f1dad2163d73f5fb4f8f7b90d12fb977a61d416c37471ce161fb51296af3c280",
+    "txid": "4c21ec40efe2aec2533df28e74232291aae5483cb77e2f29001afb1f4412974d",
+    "local_verified": true
+  },
+  "multisig": {
+    "draft_id": "7c6ca70968f65be59f4ae7c8db7040c13c4ce1dae60e8559d56201189f562f2f",
+    "txid": "9abb1a89d05f1a1c1aec359f1264fabda616876014032ed0bb5bd50a9a1384d3",
+    "local_verified": true,
+    "signing_order": "B rồi A; combine theo pubkey A,B"
+  },
+  "tampered_output_rejected": true,
+  "public_status": "PENDING_USER_ACTION"
+}

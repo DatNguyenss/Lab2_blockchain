@@ -1,0 +1,23 @@
+"""Allowlist export, không raw/partial trước khi broadcast."""
+from .models import now
+
+
+def only(value, fields):
+    return {key: value[key] for key in fields if key in value}
+
+
+def export_evidence(config, draft, signed=None, record=None):
+    result = dict(schema_version=1, mode=config.label, network=config.network, timestamp=now(),
+                  draft_id=draft["draft_id"], script_type=draft["script_type"],
+                  prevouts=[only(u, ("network", "txid", "vout", "value_sat", "script_pubkey_hex", "confirmed", "block_height")) for u in draft["prevouts"]],
+                  outputs=[only(o, ("address", "value_sat", "script_pubkey_hex", "is_change")) for o in draft["outputs"]], fee_sat=draft["fee_sat"],
+                  redeem_script_hex=draft["redeem_script_hex"],
+                  status=record.get("status", "LOCAL_ONLY") if record else "LOCAL_ONLY")
+    if signed:
+        result.update(txid=signed["txid"], vsize=signed["vsize"],
+                      verification=only(signed["verification"], ("ok", "stage", "error_code", "human_message", "verifier_name", "checks")))
+    if record:
+        result["explorer_url"] = config.explorer(record["txid"])
+        if record.get("user_broadcast") is True and record.get("status") in ("BROADCAST_ACCEPTED", "CONFIRMED_TESTNET", "CONFIRMED_REGTEST", "MEMPOOL_OBSERVED") and signed:
+            result["raw_tx_hex"] = signed["raw_tx_hex"]
+    return result
