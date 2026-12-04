@@ -1,0 +1,23 @@
+timestamp: 2026-12-04T06:34:53.833081+00:00
+command: python main.py --help
+exit_code: 0
+
+usage: main.py [-h] [--network {offline,testnet4,testnet3,regtest}]
+               [--data-dir DATA_DIR]
+               {wallet,utxo,fixture,p2pkh,multisig,draft,tx,evidence,fees,demo,menu}
+               ...
+
+Lab 02 Bitcoin Script — chỉ test key; mặc định OFFLINE_TEST
+
+positional arguments:
+  {wallet,utxo,fixture,p2pkh,multisig,draft,tx,evidence,fees,demo,menu}
+    wallet              Tạo/list/show public wallet
+    fixture             Chỉ OFFLINE_TEST
+    fees                Đề nghị fee backend, không tự tăng giới hạn
+    demo                Offline end-to-end; chỉ chọn network offline
+    menu                Menu gọn: demo, wallets và hướng dẫn subcommands
+
+options:
+  -h, --help            show this help message and exit
+  --network {offline,testnet4,testnet3,regtest}
+  --data-dir DATA_DIR   Root storage, tách theo mạng

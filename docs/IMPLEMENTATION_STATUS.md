@@ -1,5 +1,56 @@
 # Trạng thái triển khai và nghiệm thu Lab 02
 
+## Nâng cấp workspace thao tác thật — 04/12/2026
+
+- Trang `/` chuyển thành workspace lưu lâu dài dùng chung `data/<network>` với CLI.
+  Thêm `src/workbench.py`, `web/workbench.html`, `web/workbench.js`, `web/workbench.css`.
+  Bài demo cũ giữ tại `/demo` và namespace riêng `data/web-demo`.
+- Giao diện hỗ trợ Testnet4/3, Offline và Regtest (cần node): tạo ví theo alias,
+  public key/address/script, tạo P2SH từ hai public key, tra/chọn confirmed UTXO,
+  địa chỉ nhận bất kỳ, amount/spend-all, fee/change/dust, ký/finalize/verify/trace,
+  import/export draft/partial, mở lại draft, preview/broadcast có xác nhận tự gõ,
+  status/actual outputs/explorer, history và evidence JSON có thông tin block.
+- Đã tạo ví Testnet4 `alice`, `bob`, quỹ `vault`; private key chỉ lưu local,
+  không có trong log hoặc source. Tên đã có được load lại, không ghi đè khóa.
+- Đã thực hiện GET Testnet4 cho Alice và vault: cả hai **PENDING_FUNDING**, không
+  có confirmed UTXO. Log [funding read-only](validation/testnet4-funding-readonly-20261204.json).
+  Không thực hiện public broadcast, không có funding/spending TXID hay confirmation mới.
+- Validation mới [latest.json](validation/latest.json): **129 passed, 2 skipped**,
+  pip check, CLI help và offline demo exit 0; JS syntax checks exit 0.
+  [Log pytest](validation/20261204T064908Z-3.txt).
+- Chrome headless: tạo ví/quỹ, chọn funding, P2PKH và multisig B/A, thiếu chữ ký,
+  tamper reject, import/export JSON, mở lại draft sau reload, trace playback,
+  chuyển mạng và viewport 390px đều đạt, không JavaScript runtime error.
+- Luồng broadcast trên trình duyệt được kiểm tra bằng **HTTP_MOCK** riêng:
+  blank/wrong token/cancel không gửi, explicit submit accepted, chặn gửi lại,
+  refresh confirmed và đối chiếu output, download evidence. Đây không phải
+  bằng chứng giao dịch public testnet.
+- Phần mềm đã có đầy đủ luồng thao tác Task 1/2 trong giới hạn core (một input,
+  legacy P2PKH/P2SH). Nghiệm thu public Task 1/2 vẫn cần faucet, người dùng tự
+  xác nhận từng broadcast và kết quả blockchain thật. Báo cáo/ZIP vẫn pending.
+
+## Kiểm tra lại — 04/12/2026
+
+- Đối chiếu lại đề PDF (Task 1/2/3 và quy định nộp), source, tests và artifact local.
+- Chạy `.venv/Scripts/python.exe scripts/validate.py`: pip check, CLI help,
+  toàn bộ pytest và demo offline với data tạm đều exit 0.
+- Pytest: **121 passed, 2 skipped in 7.95s**; hai test Bitcoin Core Regtest
+  chưa bật `LAB_REGTEST=1`. Không tìm thấy `bitcoind` trong PATH trong lượt kiểm tra.
+- Demo: P2PKH/multisig local verified true, tampered output rejected true.
+  `node --check web/app.js` exit 0. Không chạy lại browser QA trong lượt này;
+  kết quả Chrome của ngày 03/12 được ghi riêng bên dưới.
+- Log lượt mới: [latest.json](validation/latest.json),
+  [pytest](validation/20261204T063447Z-3.txt),
+  [demo](validation/20261204T063447Z-4.txt).
+- Trong workspace hiện chỉ thấy data offline/web-qa; không thấy store testnet3/4,
+  history broadcast public, ảnh trong docs/screenshots (ngoài .gitkeep),
+  Report.pdf hay gói Group ID ZIP. Kết luận chỉ áp dụng cho dữ liệu trong workspace.
+- Chưa hoàn tất yêu cầu nhận/chi tiêu test BTC thật của cả hai Task, báo cáo Task 3
+  và đóng gói. Trạng thái vẫn **NOT_READY_FOR_SUBMISSION**.
+- Giới hạn UI: offline, người nhận cố định Bob, chưa có import/export qua giao diện,
+  chưa khôi phục phiên sau khi khởi động lại. Đây là giới hạn demo, không phải các
+  yêu cầu bổ sung bắt buộc của đề. Luồng testnet/import/export hiện ở CLI.
+
 ## Bổ sung giao diện local — 03/12/2026
 
 - Thêm `web.py`, `src/webapp.py`, `web/` và `docs/WEB_DEMO.md`.
@@ -78,7 +129,7 @@ cho giao dịch sau này. Có thể lưu lượt kiểm tra mới bằng
 | M7: Task 1 public funding/spending | PENDING_USER_ACTION | Sinh viên nhận faucet, ký, đọc preview, xác nhận, chờ block |
 | M7: Task 2 public funding/spending | PENDING_USER_ACTION | Nhận P2SH faucet hoặc funding trung gian có ghi nhận |
 | M8: CLI trace/history/status/evidence | PASS_OFFLINE | Snapshots btclib, export allowlist, raw chỉ sau broadcast chủ động |
-| M8: UI P2 tùy chọn | LOCAL_OFFLINE_IMPLEMENTED | Bổ sung 03/12: web.py, không dùng Streamlit, xem WEB_DEMO |
+| M8: UI P2 tùy chọn | WORKSPACE_IMPLEMENTED | 04/12: persistent wallets/drafts, luồng testnet và offline qua web, xem WEB_DEMO |
 | M9: tài liệu và outline | PASS_OFFLINE | README, demo, theory, test plan, status, troubleshooting, outline |
 | Report.pdf / GroupID.zip cuối | PENDING_USER_ACTION | Thiếu Group ID/thành viên, public evidence và báo cáo hoàn thiện |
 | Linux / Python khác 3.11 | IMPLEMENTED_UNTESTED | Có hướng dẫn Linux, chưa chạy trong phiên này |

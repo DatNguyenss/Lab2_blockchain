@@ -37,24 +37,28 @@ Dependencies và dependency gián tiếp được pin theo môi trường đã c
 
 ## Chạy và demo
 
-### Giao diện trực quan trên localhost
+### Giao diện ví và giao dịch trên localhost
 
 ```powershell
 .\.venv\Scripts\python.exe web.py
 ```
 
 Mở **http://localhost:8501** trong trình duyệt. Không cần cài thêm thư viện.
-Tạo ví Alice/Bob → chọn Task → cấp UTXO mô phỏng → tạo giao dịch → ký → xác minh.
-Giao diện hiển thị input/output, tiền thừa, phí và stack theo từng opcode; hỗ trợ
-tự chạy trace, thử sửa output sau ký và thử multisig chỉ có một chữ ký.
-Xem hướng dẫn chi tiết trong [WEB_DEMO](docs/WEB_DEMO.md).
+Trang chính là workspace lưu lâu dài, mặc định chọn **Testnet4** ở lần mở đầu.
+Hỗ trợ tạo ví bằng tên riêng, xem public key/address/Script, tạo quỹ P2SH từ hai
+public key, tra/chọn UTXO, nhập địa chỉ nhận bất kỳ, amount hoặc spend-all,
+phí/change, ký P2PKH hoặc partial multisig, import/export draft/partial,
+combine, verify/trace, broadcast với xác nhận tự gõ, status/explorer và evidence JSON.
 
-Đây là **OFFLINE_TEST**, dùng core ký/xác minh thật với funding fixture cục bộ;
-không broadcast, không có giao dịch công khai hay confirmation. Giao diện chỉ
-nghe trên `127.0.0.1`; không cần Bitcoin Core. Dữ liệu test key nằm riêng dưới
-`data/web-demo/`, không hiển thị private key trên trang. Mỗi lần khởi động hoặc
-bấm bắt đầu phiên mới tạo namespace mới, giữ nguyên dữ liệu phiên cũ.
-Nhấn `Ctrl+C` trong terminal để dừng. Nếu cổng bận, dùng `web.py --port 8502`.
+Dữ liệu dùng chung với CLI ở `data/<network>/`; ví/draft/chữ ký/history không mất
+khi tắt server. Chỉ nghe trên `127.0.0.1`, không hiển thị WIF/private key lên trang.
+Sao lưu test key local trước funding. Giao diện không tự lấy coin từ faucet,
+không tự gửi giao dịch; accepted khác confirmed. Core hỗ trợ một input confirmed.
+
+Chọn **Offline · luyện tập** để tạo funding mô phỏng (cấm broadcast). Bài demo
+cũ vẫn ở **http://localhost:8501/demo**, dùng namespace riêng trong `data/web-demo`.
+Hướng dẫn thao tác đầy đủ: [WEB_DEMO](docs/WEB_DEMO.md).
+Nhấn `Ctrl+C` để dừng. Nếu cổng bận, dùng `web.py --port 8502`.
 
 ```powershell
 $python = '.\.venv\Scripts\python.exe'
@@ -133,7 +137,7 @@ Trace được gắn nhãn giáo dục: snapshot thật từ btclib, không ph�
 consensus oracle. Verifier bật P2SH, DERSIG, NULLDUMMY, STRICTENC, LOW_S,
 SIGPUSHONLY, CLEANSTACK, MINIMALDATA. Node còn kiểm tra UTXO, double-spend,
 consensus/policy khác. Chưa tuyên bố đã được node chấp nhận khi Regtest chưa chạy.
-Có giao diện web local cho demo offline; luồng testnet vẫn dùng CLI.
+Có giao diện web local cho cả workspace testnet và luyện tập offline, bên cạnh CLI.
 Không hỗ trợ witness, RBF, nhiều input, ví production hoặc tự động faucet.
 
 ## Kiểm thử, báo cáo và nộp bài

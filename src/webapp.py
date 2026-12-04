@@ -1,10 +1,11 @@
-"""Loopback-only visual teaching app using the existing Bitcoin implementation."""
+"""Loopback-only wallet workspace and visual demo using the existing Bitcoin core."""
 import json
 import secrets
 from dataclasses import replace
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 from uuid import uuid4
+from urllib.parse import urlsplit, parse_qs
 
 from btclib.script.script import serialize
 
@@ -15,6 +16,7 @@ from .service import LabService
 from .transaction import build, decode
 from .script_engine import verify
 from .wallet import create_wallet, load_key, multisig_info
+from .workbench import Workbench
 
 
 class DemoSession:
@@ -112,8 +114,9 @@ class DemoSession:
         return self.snapshot()
 
 
-def make_server(port=8501, data_root=Path("data/web-demo")):
-    session = DemoSession(data_root)
+def make_server(port=8501, data_root=Path("data"), workbench=None):
+    session = DemoSession(Path(data_root) / "web-demo")
+    workspace = workbench or Workbench(data_root)
     token = secrets.token_urlsafe(32)
     static = Path(__file__).resolve().parent.parent / "web"
 
@@ -141,7 +144,19 @@ def make_server(port=8501, data_root=Path("data/web-demo")):
                 return self.reply(403, dict(error="Chỉ truy cập qua localhost."))
             if self.path == "/api/state":
                 return self.reply(200, dict(state=session.snapshot(), token=token))
-            files = {"/": ("index.html", "text/html; charset=utf-8"),
+            url = urlsplit(self.path)
+            if url.path == "/api/work/state":
+                try:
+                    query = parse_qs(url.query)
+                    state = workspace.snapshot(query.get("network", ["testnet4"])[0],
+                                               query.get("draft", [None])[0])
+                    return self.reply(200, dict(state=state, token=token))
+                except (LabError, OSError, ValueError, TypeError, KeyError):
+                    return self.reply(400, dict(error="Không đọc được workspace; kiểm tra network/draft đã chọn."))
+            files = {"/": ("workbench.html", "text/html; charset=utf-8"),
+                     "/demo": ("index.html", "text/html; charset=utf-8"),
+                     "/workbench.js": ("workbench.js", "text/javascript; charset=utf-8"),
+                     "/workbench.css": ("workbench.css", "text/css; charset=utf-8"),
                      "/app.js": ("app.js", "text/javascript; charset=utf-8"),
                      "/style.css": ("style.css", "text/css; charset=utf-8")}
             if self.path not in files:
@@ -154,16 +169,17 @@ def make_server(port=8501, data_root=Path("data/web-demo")):
             if (not self.local_request() or self.headers.get("X-Demo-Token") != token
                     or (origin and origin != "http://" + self.headers.get("Host", ""))):
                 return self.reply(403, dict(error="Yêu cầu không hợp lệ; tải lại trang localhost."))
-            if self.path != "/api/action":
+            if self.path not in ("/api/action", "/api/work/action"):
                 return self.reply(404, dict(error="Không tìm thấy."))
             try:
                 size = int(self.headers.get("Content-Length", "0"))
-                if not 0 < size <= 16000:
+                if not 0 < size <= 2_000_000:
                     raise LabError("Yêu cầu quá lớn hoặc trống.")
                 data = json.loads(self.rfile.read(size))
                 if not isinstance(data, dict):
                     raise LabError("Cần dữ liệu JSON dạng object.")
-                self.reply(200, dict(state=session.action(**data)))
+                response = workspace.action(**data) if self.path == "/api/work/action" else dict(state=session.action(**data))
+                self.reply(200, response)
             except LabError as exc:
                 self.reply(400, dict(error=str(exc)))
             except (ValueError, TypeError, KeyError, OSError):
@@ -174,8 +190,8 @@ def make_server(port=8501, data_root=Path("data/web-demo")):
 
 def serve(port, data_root):
     server = make_server(port, data_root)
-    print(f"Lab 02 visual demo: http://localhost:{server.server_port}", flush=True)
-    print("OFFLINE_TEST — Ctrl+C để dừng. Dữ liệu ở data/web-demo (hoặc --data-dir).", flush=True)
+    print(f"Lab 02 workspace: http://localhost:{server.server_port}", flush=True)
+    print(f"Workspace: {Path(data_root).resolve()} — chọn mạng trên giao diện. Ctrl+C để dừng.", flush=True)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

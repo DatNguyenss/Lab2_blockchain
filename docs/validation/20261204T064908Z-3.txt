@@ -1,0 +1,9 @@
+timestamp: 2026-12-04T06:49:27.639124+00:00
+command: python -m pytest -q
+exit_code: 0
+
+ss...................................................................... [ 54%]
+...........................................................              [100%]
+=========================== short test summary info ===========================
+SKIPPED [2] tests\integration\test_regtest.py:22: Chưa bật LAB_REGTEST=1 và node Bitcoin Core regtest localhost.
+129 passed, 2 skipped in 13.42s

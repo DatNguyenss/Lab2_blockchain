@@ -17,6 +17,8 @@ def export_evidence(config, draft, signed=None, record=None):
         result.update(txid=signed["txid"], vsize=signed["vsize"],
                       verification=only(signed["verification"], ("ok", "stage", "error_code", "human_message", "verifier_name", "checks")))
     if record:
+        result["broadcast"] = only(record, ("txid", "status", "timestamp", "user_broadcast", "confirmed",
+                                            "block_height", "block_hash", "block_time"))
         result["explorer_url"] = config.explorer(record["txid"])
         if record.get("user_broadcast") is True and record.get("status") in ("BROADCAST_ACCEPTED", "CONFIRMED_TESTNET", "CONFIRMED_REGTEST", "MEMPOOL_OBSERVED") and signed:
             result["raw_tx_hex"] = signed["raw_tx_hex"]

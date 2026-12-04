@@ -1,0 +1,19 @@
+{
+  "timestamp": "2026-12-04T06:49:20.170235+00:00",
+  "mode": "TESTNET4_READ_ONLY",
+  "broadcast_performed": false,
+  "addresses": [
+    {
+      "alias": "alice",
+      "address": "mo77ynt7DhUBNwtQUXpXY9tzTi1C7SpPP2",
+      "confirmed_utxos": [],
+      "status": "PENDING_FUNDING"
+    },
+    {
+      "alias": "vault",
+      "address": "2N9iUUeRNS5kgzkvHAPY5EjehRECLq2GCjR",
+      "confirmed_utxos": [],
+      "status": "PENDING_FUNDING"
+    }
+  ]
+}

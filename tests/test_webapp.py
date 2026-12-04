@@ -75,7 +75,7 @@ def test_visual_api_guards_and_assets(tmp_path):
         return response.status, response.read()
 
     try:
-        for path in ("/", "/app.js", "/style.css"):
+        for path in ("/", "/demo", "/app.js", "/style.css", "/workbench.js", "/workbench.css"):
             status, body = call("GET", path)
             assert status == 200 and body
         status, body = call("GET", "/api/state")
@@ -89,6 +89,14 @@ def test_visual_api_guards_and_assets(tmp_path):
         assert call("GET", "/api/state", headers={"Host":"evil.example"})[0] == 403
         assert call("POST", "/api/action", '{"action":"reset"}', dict(headers, Origin="https://evil.example"))[0] == 403
         assert call("GET", "/../data/secrets/alice.json")[0] == 404
+        status, body = call("GET", "/api/work/state?network=testnet4")
+        assert status == 200 and json.loads(body)["state"]["wallets"] == []
+        assert call("GET", "/api/work/state?network=mainnet")[0] == 400
+        assert call("POST", "/api/work/action", '{"action":"create_wallet","alias":"web-a"}')[0] == 403
+        status, body = call("POST", "/api/work/action", '{"action":"create_wallet","alias":"web-a"}', headers)
+        assert status == 200 and json.loads(body)["state"]["wallets"][0]["alias"] == "web-a"
+        assert b'"wif"' not in body
+        assert call("POST", "/api/work/action", '{"action":"fund","address":"bad"}', headers)[0] == 400
         _, body = call("GET", "/api/state")
         assert b'"wif"' not in body and b'"private_key"' not in body
     finally:

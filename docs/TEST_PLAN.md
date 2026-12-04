@@ -26,6 +26,8 @@ Negative test PASS nghĩa là giao dịch sai bị từ chối đúng kỳ vọn
 | A07–A08 | test_api, test_cli | Hủy/offline không POST, demo không HTTP | Unit/offline |
 | S01–S03 | test_storage | Allowlist export, no WIF/raw trước broadcast, network/path/corrupt reject | Unit/offline |
 | CLI bổ sung | test_cli | P2PKH full flow, multisig file flow, help/menu/exit errors | Unit/offline |
+| Web demo | test_webapp | P2PKH/multisig, tamper/missing reject, local API guards, assets | Unit/local HTTP |
+| Workspace | test_workbench | Persistent reopen, import/export crypto binding, network isolation, preview/cancel/broadcast/UNKNOWN/spent/status/evidence | Unit/offline và backend mock |
 | RPC safety | test_regtest_backend | Decimal sat exact, remote RPC reject | Unit/offline |
 | R01–R05 | integration/test_regtest | Node funding/spend/mine/prevout, reject sig/dummy/overspend/double spend | Opt-in, SKIPPED nếu chưa bật |
 | N01–N04 | DEMO_GUIDE | Faucet funding và spending hai Task, confirmed outputs | PENDING_USER_ACTION |
