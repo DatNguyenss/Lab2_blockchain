@@ -98,8 +98,7 @@ không lỗi, không từ việc vẽ bảng. Không dùng trace làm consensus 
   Multisig không bảo vệ nếu hai bên cùng ký draft độc hại hoặc hai khóa đều lộ.
 - **Double-spend:** Script không biết trạng thái toàn chain. Offline fixture không
   mô phỏng mempool/consensus và có thể dùng lại để học. Service recheck backend và
-  node mới quyết định UTXO spent; vẫn có race. Regtest test đã viết nhưng chỉ ghi
-  bằng chứng node khi chạy opt-in thành công. Public double-spend chưa thử.
+  node mới quyết định UTXO spent; vẫn có race. Public double-spend chưa thử.
 
 Escrow có bên trung gian thường dùng 2-of-3 để giảm phụ thuộc hai bên; đây là ví
 dụ mở rộng, project chỉ 2-of-2. Local verified ≠ mempool accepted ≠ confirmed.

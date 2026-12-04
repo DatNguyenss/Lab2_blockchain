@@ -1,8 +1,0 @@
-{
-  "timestamp": "2026-11-26T01:45:01.214701+00:00",
-  "mode": "TESTNET4",
-  "action": "READ_ONLY_GET_FEE",
-  "broadcast": false,
-  "status": "SUCCESS",
-  "fee_rate_sat_vbyte": 1
-}

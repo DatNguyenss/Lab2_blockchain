@@ -1,41 +1,49 @@
-# Lỗi thực tế và cách xử lý
+# Lỗi thường gặp trên máy này
 
-## Đã gặp khi triển khai
+## Trạng thái ví hiện tại
 
-1. Workspace chưa là Git repository: `git status --short` báo `fatal: not a git
-   repository`. Giữ nguyên hai file đề, tạo source trực tiếp; không tự tạo commit
-   hay tuyên bố git diff sạch.
-2. Python 3.11.6 + `python-bitcoinlib==0.12.2`: import `bitcoin.wallet` lỗi
-   `TypeError: argument of type 'NoneType' is not iterable` tại
-   `ctypes.cdll.LoadLibrary(ctypes.util.find_library(...))`. Đã xác nhận có
-   libcrypto-3.dll của Python nhưng library discovery không tương thích. Dùng
-   `btclib==2026.11.14`/`ecc==2026.11.14`, kiểm tra P2PKH/P2SH bằng tests thật.
-   Không monkeypatch DLL discovery, thay DLL hệ thống hoặc tắt TLS.
-3. API btclib dùng properties `is_segwit`/`is_coinbase`, không phải hàm; TxOut là
-   frozen dataclass. Đã sửa gọi property và dùng `dataclasses.replace` khi tạo
-   negative tampered transaction; regression tests pass.
-4. Chưa có `bitcoind` trong PATH; integration skip rõ ràng. Muốn chạy: cài Core từ
-   nguồn chính thức, node regtest riêng, theo REGTEST_GUIDE.
+Task 1 và Task 2 đã được broadcast và confirmed trên Testnet4: Task 1 ở block 164747, Task 2 ở block 164759. Evidence cuối là `task1-evidence.json` và `task2-evidence-confirmed.json`. Không cần xin faucet hoặc broadcast lại cho hai task này. Nếu muốn kiểm tra, dùng `tx status` với TXID trong [IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
 
-## Tình huống dự phòng (không tuyên bố đã gặp)
+## Không chạy được Python
+
+- Nếu CMD báo `'py' is not recognized`, máy chưa có Python Launcher. Không dùng `py -3.11`.
+- Nếu `python -3.11` báo `Unknown option: -3`, lệnh `python` không phải Python Launcher.
+- Project hiện dùng venv có sẵn ở `C:\CQ23\BlockChain\Lab02\.venv`, tạo từ Python Anaconda 3.12.13. Từ thư mục project, chạy trực tiếp:
+
+  ```cmd
+  ..\.venv\Scripts\python.exe --version
+  ```
+
+- Chỉ tạo lại venv nếu thư mục đó chưa tồn tại. Mở CMD trong project và chạy:
+
+  ```cmd
+  C:\Users\ACER\anaconda3\python.exe -m venv ..\.venv
+  ```
+
+## Không tìm thấy requirements.txt
+
+Lệnh trước đó chạy từ thư mục cha. Trước hết vào đúng thư mục có `main.py`:
+
+```cmd
+cd /d C:\CQ23\BlockChain\Lab02\Lab2_blockchain
+..\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+```
+
+Các lệnh trong tài liệu đều giả sử CMD đang ở thư mục này.
+
+## Ví hoặc giao dịch
 
 | Tình huống | Cách xử lý |
 |---|---|
-| PowerShell chặn Activate.ps1 | Dùng trực tiếp .venv/Scripts/python.exe; không đổi policy |
-| Faucet không cấp / CAPTCHA / hết hạn mức | Sinh viên thao tác thủ công, chờ; giữ PENDING_FUNDING |
-| Faucet từ chối P2SH | Funding qua ví lab bằng giao dịch riêng; ghi đường đi, đối chiếu yêu cầu giảng viên |
-| Không thấy UTXO | Kiểm tra network/address/funding TXID và confirmation; không tự nhập amount giả |
-| Fee recommended > 100 | Không tự nới giới hạn; đợi mạng hoặc đánh giá lại cấu hình/lab |
-| Amount và fee không đủ / change dust | Giảm amount hợp lý, spend-all hoặc explicit absorb-dust; xem preview |
-| POST timeout / TXID mismatch | Giữ UNKNOWN; tra local TXID/status/explorer, không tự gửi lại |
-| Draft thay đổi sau ký | Build draft mới và ký lại cả hai bên, không sửa draft_id để tái dùng chữ ký |
-| JSON corrupt | Giữ file lỗi, khôi phục backup đã kiểm tra; không tự xóa/reset |
-| Alias đã tồn tại | Dùng wallet show/list; không ghi đè khóa funded |
-| File partial đã tồn tại | Chọn tên mới; kiểm tra thuộc đúng draft, không share tự động |
-| Mất key 2-of-2 | Khôi phục backup local; không thể thay một key rồi chi tiêu UTXO cũ |
-| CLI nhập sai | Đọc --help, exit code 1/2; Ctrl+C/EOF hủy code 130 |
-| ACL key trên Windows | Tạo key sẽ fail nếu không thể đặt ACL; không nới toàn thư mục cho Everyone |
-| RPC không phải localhost/regtest | Client từ chối; kiểm tra cookie/node config, không bypass chain check |
+| Alias Alice/Bob đã có | Dùng `wallet show alice` hoặc `wallet show bob`; không tạo lại và không xóa khóa đã nhận coin. |
+| Faucet chưa gửi hoặc UTXO chưa hiện khi làm task mới | Chọn đúng Testnet4, kiểm tra địa chỉ, chờ xác nhận rồi chạy lại `utxo list`. Không tự điền UTXO giả. Hai giao dịch lab hiện tại đã confirmed, không cần faucet lại. |
+| Faucet không nhận địa chỉ multisig | Nếu có Testnet coin, nạp vault bằng giao dịch Alice → vault theo đúng luồng Task 1; chờ confirmed. |
+| Build báo không đủ tiền hoặc change dust | Giảm số tiền nhận, lấy fee hợp lý bằng lệnh `fees`, hoặc dùng `--spend-all`. Đọc preview trước khi ký. |
+| Build báo cần chọn outpoint | Nếu ví có nhiều UTXO, truyền đúng `--outpoint TXID:VOUT` từ kết quả `utxo list`. |
+| Verify thất bại sau khi đổi giao dịch | Tạo draft mới và ký lại; không sửa file draft sau khi ký. |
+| Broadcast hỏi mã xác nhận | Chỉ nhập đúng mã sau khi đã đối chiếu network, địa chỉ nhận, số tiền và phí. Enter để hủy. |
+| Broadcast báo UNKNOWN/timeout hoặc giao dịch còn mempool | Tra TXID bằng `tx status` và explorer; chờ trạng thái cập nhật, không gửi lại cùng draft vì mạng có thể đã nhận. Khi status là `CONFIRMED_TESTNET`, giao dịch đã có block. |
+| File JSON/partial đã tồn tại | Chọn tên file mới để tránh ghi đè. Không xóa dữ liệu ví để sửa lỗi này. |
+| Lỗi kết nối API Testnet | Chờ mạng/API ổn định rồi thử truy vấn lại. Demo offline không chứng minh API Testnet đang hoạt động. |
 
-Nếu API read-only smoke bị lỗi mạng/TLS, đọc log validation thật; không suy ra
-HTTP mock pass có nghĩa API live đã chạy. Network lỗi không ảnh hưởng offline tests.
+Không gửi private key/WIF, file secrets hoặc bản sao lưu khóa lên faucet, chat hay kho Git. Xem lệnh đúng cho từng task trong [DEMO_GUIDE.md](DEMO_GUIDE.md).

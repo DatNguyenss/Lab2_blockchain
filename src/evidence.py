@@ -1,4 +1,5 @@
 """Allowlist export, không raw/partial trước khi broadcast."""
+from datetime import datetime, timezone
 from .models import now
 
 
@@ -19,7 +20,13 @@ def export_evidence(config, draft, signed=None, record=None):
     if record:
         result["broadcast"] = only(record, ("txid", "status", "timestamp", "user_broadcast", "confirmed",
                                             "block_height", "block_hash", "block_time"))
+        result["confirmation"] = only(record, ("confirmed", "block_height", "block_hash"))
+        if "block_time" in record:
+            result["confirmation"]["block_time_unix"] = record["block_time"]
+            result["confirmation"]["block_time_utc"] = datetime.fromtimestamp(
+                record["block_time"], timezone.utc
+            ).isoformat()
         result["explorer_url"] = config.explorer(record["txid"])
-        if record.get("user_broadcast") is True and record.get("status") in ("BROADCAST_ACCEPTED", "CONFIRMED_TESTNET", "CONFIRMED_REGTEST", "MEMPOOL_OBSERVED") and signed:
+        if record.get("user_broadcast") is True and record.get("status") in ("BROADCAST_ACCEPTED", "CONFIRMED_TESTNET", "MEMPOOL_OBSERVED") and signed:
             result["raw_tx_hex"] = signed["raw_tx_hex"]
     return result

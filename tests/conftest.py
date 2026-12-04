@@ -1,4 +1,3 @@
-from pathlib import Path
 import pytest
 import requests
 from btclib.key import PrvKeyData
@@ -10,9 +9,7 @@ from src.transaction import build
 
 
 @pytest.fixture(autouse=True)
-def no_internet(monkeypatch, request):
-    if request.node.get_closest_marker("regtest"):
-        return
+def no_internet(monkeypatch):
     def blocked(*args, **kwargs):
         raise AssertionError("Unit tests cấm gọi internet; mock HTTP transport.")
     monkeypatch.setattr(requests.sessions.Session, "request", blocked)

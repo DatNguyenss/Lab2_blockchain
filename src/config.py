@@ -3,7 +3,7 @@ from pathlib import Path
 
 from .models import LabError
 
-NETWORKS = ("offline", "testnet4", "testnet3", "regtest")
+NETWORKS = ("offline", "testnet4", "testnet3")
 API_URLS = {
     "testnet4": "https://mempool.space/testnet4/api",
     "testnet3": "https://mempool.space/testnet/api",

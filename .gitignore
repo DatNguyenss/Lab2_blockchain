@@ -13,7 +13,7 @@ dist/
 build/
 *.partial.json
 unsigned-*.json
-*-evidence.json
+*-evidence*.json
 local-regtest-node/
 signer-a/
 signer-b/

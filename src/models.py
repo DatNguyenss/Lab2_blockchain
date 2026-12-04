@@ -52,7 +52,7 @@ class UTXO:
             raise LabError("scriptPubKey rỗng.")
         if type(self.confirmed) is not bool:
             raise LabError("confirmed phải là boolean.")
-        if self.network not in ("offline", "testnet4", "testnet3", "regtest"):
+        if self.network not in ("offline", "testnet4", "testnet3"):
             raise LabError("Sai network UTXO.")
         if self.block_height is not None:
             integer(self.block_height, "block_height")
