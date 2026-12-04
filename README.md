@@ -37,6 +37,25 @@ Dependencies và dependency gián tiếp được pin theo môi trường đã c
 
 ## Chạy và demo
 
+### Giao diện trực quan trên localhost
+
+```powershell
+.\.venv\Scripts\python.exe web.py
+```
+
+Mở **http://localhost:8501** trong trình duyệt. Không cần cài thêm thư viện.
+Tạo ví Alice/Bob → chọn Task → cấp UTXO mô phỏng → tạo giao dịch → ký → xác minh.
+Giao diện hiển thị input/output, tiền thừa, phí và stack theo từng opcode; hỗ trợ
+tự chạy trace, thử sửa output sau ký và thử multisig chỉ có một chữ ký.
+Xem hướng dẫn chi tiết trong [WEB_DEMO](docs/WEB_DEMO.md).
+
+Đây là **OFFLINE_TEST**, dùng core ký/xác minh thật với funding fixture cục bộ;
+không broadcast, không có giao dịch công khai hay confirmation. Giao diện chỉ
+nghe trên `127.0.0.1`; không cần Bitcoin Core. Dữ liệu test key nằm riêng dưới
+`data/web-demo/`, không hiển thị private key trên trang. Mỗi lần khởi động hoặc
+bấm bắt đầu phiên mới tạo namespace mới, giữ nguyên dữ liệu phiên cũ.
+Nhấn `Ctrl+C` trong terminal để dừng. Nếu cổng bận, dùng `web.py --port 8502`.
+
 ```powershell
 $python = '.\.venv\Scripts\python.exe'
 & $python main.py --network offline menu
@@ -114,7 +133,7 @@ Trace được gắn nhãn giáo dục: snapshot thật từ btclib, không ph�
 consensus oracle. Verifier bật P2SH, DERSIG, NULLDUMMY, STRICTENC, LOW_S,
 SIGPUSHONLY, CLEANSTACK, MINIMALDATA. Node còn kiểm tra UTXO, double-spend,
 consensus/policy khác. Chưa tuyên bố đã được node chấp nhận khi Regtest chưa chạy.
-Chưa triển khai Streamlit (P2 tùy chọn); toàn bộ luồng thực hành có CLI.
+Có giao diện web local cho demo offline; luồng testnet vẫn dùng CLI.
 Không hỗ trợ witness, RBF, nhiều input, ví production hoặc tự động faucet.
 
 ## Kiểm thử, báo cáo và nộp bài

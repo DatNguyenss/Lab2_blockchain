@@ -1,5 +1,21 @@
 # Trạng thái triển khai và nghiệm thu Lab 02
 
+## Bổ sung giao diện local — 03/12/2026
+
+- Thêm `web.py`, `src/webapp.py`, `web/` và `docs/WEB_DEMO.md`.
+- Demo offline từng bước: ví, funding fixture, build, ký, multisig combine,
+  verify, trace stack có thanh trượt/tự chạy; thử sửa output và thiếu chữ ký.
+- Dùng Python standard library HTTP server chỉ trên 127.0.0.1, không thêm dependency.
+  UI không có broadcast hay public network; luồng testnet giữ ở CLI.
+- Dữ liệu phiên tách ở `data/web-demo`, không dùng chung ví CLI hoặc testnet.
+- Chạy lại toàn bộ pytest: **121 passed, 2 skipped** (Regtest chưa bật/node chưa chạy).
+  JavaScript đã qua `node --check web/app.js`.
+- Đã kiểm tra trên Chrome headless: thao tác P2PKH, sửa output bị từ chối,
+  playback trace, multisig thiếu chữ ký bị từ chối, ghép B/A rồi verify PASS;
+  không có JavaScript runtime error, không tràn ngang ở viewport 390px.
+- Đây là phần bổ sung sau bàn giao dưới đây; trạng thái public testnet và bài nộp
+  vẫn pending, không có bằng chứng broadcast/confirmation mới.
+
 **Bàn giao 26/11/2026 (Asia/Saigon). Không tuyên bố hoàn thành toàn bộ lab.**
 Task 1/2: **CORE_COMPLETE / PUBLIC_TESTNET_PENDING**.
 Bài nộp: **NOT_READY_FOR_SUBMISSION**.
@@ -62,7 +78,7 @@ cho giao dịch sau này. Có thể lưu lượt kiểm tra mới bằng
 | M7: Task 1 public funding/spending | PENDING_USER_ACTION | Sinh viên nhận faucet, ký, đọc preview, xác nhận, chờ block |
 | M7: Task 2 public funding/spending | PENDING_USER_ACTION | Nhận P2SH faucet hoặc funding trung gian có ghi nhận |
 | M8: CLI trace/history/status/evidence | PASS_OFFLINE | Snapshots btclib, export allowlist, raw chỉ sau broadcast chủ động |
-| M8: Streamlit UI P2 tùy chọn | NOT_STARTED | Bản bàn giao tập trung CLI/core/tests; không có app.py |
+| M8: UI P2 tùy chọn | LOCAL_OFFLINE_IMPLEMENTED | Bổ sung 03/12: web.py, không dùng Streamlit, xem WEB_DEMO |
 | M9: tài liệu và outline | PASS_OFFLINE | README, demo, theory, test plan, status, troubleshooting, outline |
 | Report.pdf / GroupID.zip cuối | PENDING_USER_ACTION | Thiếu Group ID/thành viên, public evidence và báo cáo hoàn thiện |
 | Linux / Python khác 3.11 | IMPLEMENTED_UNTESTED | Có hướng dẫn Linux, chưa chạy trong phiên này |
